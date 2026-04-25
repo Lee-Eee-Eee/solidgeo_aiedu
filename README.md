@@ -5,7 +5,7 @@
 [![Three.js](https://img.shields.io/badge/Three.js-0.160-1F1E1B?style=flat-square)](https://threejs.org/)
 
 一款面向高中数学课堂的立体几何可视化工具，融合 **3D 交互**、**向量运算** 与 **AI 解题助手**。
-界面采用 Claude 风格的暖橙调浅色主题，**纯网页运行，开盖即用**。
+界面采用暖橙调浅色主题，**纯网页运行，开盖即用**。
 
 > 在线访问：**https://lee-eee-eee.github.io/solidgeo_aiedu/**
 
