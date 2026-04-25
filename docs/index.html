@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>立几工坊 · 高中立体几何可视化</title>
+<style>
+/* ============================================
+   立几工坊 · Claude 风格 UI
+   暖橙调浅色主题，简洁专业
+   ============================================ */
+
+:root {
+  /* 主题色 - Claude 暖橙系 */
+  --bg: #FAF9F5;
+  --bg-soft: #F4F3EE;
+  --bg-card: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+
+  --text: #1F1E1B;
+  --text-soft: #5A5853;
+  --text-muted: #8C8A82;
+  --text-inverse: #FAF9F5;
+
+  --border: #E8E6DE;
+  --border-strong: #D4D2C8;
+  --border-soft: #F0EEE6;
+
+  --accent: #C96442;
+  --accent-hover: #B65637;
+  --accent-soft: #F5E6DE;
+  --accent-text: #FFFFFF;
+
+  --success: #4F7B5C;
+  --warning: #B8853A;
+  --danger: #B5524A;
+
+  /* 几何高亮色 */
+  --geo-line: #2C2B27;
+  --geo-edge: #C96442;
+  --geo-vertex: #1F1E1B;
+  --geo-face: rgba(201, 100, 66, 0.12);
+  --geo-highlight: #DA7756;
+  --geo-x: #C0392B;
+  --geo-y: #2E7D32;
+  --geo-z: #1565C0;
+
+  --shadow-sm: 0 1px 2px rgba(31, 30, 27, 0.04);
+  --shadow-md: 0 4px 14px rgba(31, 30, 27, 0.06), 0 2px 4px rgba(31, 30, 27, 0.04);
+  --shadow-lg: 0 16px 40px rgba(31, 30, 27, 0.10), 0 4px 12px rgba(31, 30, 27, 0.06);
+
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+
+  --transition: 160ms cubic-bezier(.4, 0, .2, 1);
+
+  --font-sans: "Inter", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow: hidden;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ============================================
+   顶部栏
+   ============================================ */
+.topbar {
+  flex: 0 0 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  z-index: 10;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent) 0%, #DA7756 100%);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-sm);
+}
+
+.brand-text h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.brand-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ============================================
+   按钮
+   ============================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  white-space: nowrap;
+  background: transparent;
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+.btn-secondary:hover {
+  background: var(--bg-soft);
+  border-color: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-soft);
+}
+.btn-ghost:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+
+.btn.full { width: 100%; justify-content: center; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.icon-btn:hover {
+  background: var(--bg-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.icon-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ============================================
+   主体布局
+   ============================================ */
+.layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 220px 1fr 340px;
+  min-height: 0;
+}
+
+/* 左侧导航 */
+.sidebar {
+  background: var(--bg);
+  border-right: 1px solid var(--border);
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+  text-align: left;
+}
+.nav-item:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(201, 100, 66, 0.18);
+}
+.nav-item.active svg { color: var(--accent); }
+
+.sidebar-footer { margin-top: auto; padding-top: 16px; }
+
+.hint-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  font-size: 12px;
+}
+.hint-title {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.hint-row {
+  color: var(--text-soft);
+  display: flex;
+  justify-content: space-between;
+  padding: 3px 0;
+}
+
+kbd {
+  display: inline-block;
+  padding: 1px 7px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  box-shadow: 0 1px 0 var(--border-strong);
+}
+
+/* ============================================
+   3D 视口
+   ============================================ */
+.viewport {
+  position: relative;
+  background: var(--bg-soft);
+  overflow: hidden;
+}
+
+#canvas-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+#canvas-container canvas {
+  display: block;
+}
+
+.viewport-overlay {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  right: 14px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.overlay-info {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  box-shadow: var(--shadow-sm);
+}
+.info-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.info-detail {
+  font-size: 12.5px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+.overlay-controls {
+  display: inline-flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+  backdrop-filter: blur(8px);
+  pointer-events: auto;
+  box-shadow: var(--shadow-sm);
+}
+
+.label-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 4;
+}
+
+.scene-label {
+  position: absolute;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid var(--border-strong);
+  padding: 1px 6px;
+  border-radius: 4px;
+  transform: translate(-50%, -120%);
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.scene-label.axis-x { color: var(--geo-x); border-color: var(--geo-x); }
+.scene-label.axis-y { color: var(--geo-y); border-color: var(--geo-y); }
+.scene-label.axis-z { color: var(--geo-z); border-color: var(--geo-z); }
+.scene-label.highlight {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+/* ============================================
+   右侧控制面板
+   ============================================ */
+.panel {
+  background: var(--bg);
+  border-left: 1px solid var(--border);
+  padding: 18px 18px 24px;
+  overflow-y: auto;
+}
+
+.panel-section { display: block; }
+.panel-section.hidden { display: none; }
+
+.section-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 18px 0 10px;
+}
+.section-title:first-child { margin-top: 0; }
+
+/* chip 按钮组 */
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip {
+  display: inline-block;
+  padding: 5px 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* 参数滑块 */
+.param-list { display: flex; flex-direction: column; gap: 11px; }
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.param-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+  color: var(--text-soft);
+}
+.param-head strong { color: var(--text); font-weight: 600; }
+.param-head .param-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 1px 7px;
+  border-radius: 4px;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(31, 30, 27, 0.2);
+  transition: transform var(--transition);
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid #fff;
+  cursor: pointer;
+}
+
+/* toggle */
+.toggle-list { display: flex; flex-direction: column; gap: 4px; }
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-soft);
+  transition: background var(--transition);
+}
+.toggle:hover { background: var(--bg-soft); }
+.toggle input[type="checkbox"] {
+  appearance: none;
+  width: 32px;
+  height: 18px;
+  background: var(--border-strong);
+  border-radius: 999px;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--transition);
+  flex-shrink: 0;
+}
+.toggle input[type="checkbox"]::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform var(--transition);
+  box-shadow: 0 1px 3px rgba(31, 30, 27, 0.15);
+}
+.toggle input[type="checkbox"]:checked {
+  background: var(--accent);
+}
+.toggle input[type="checkbox"]:checked::after {
+  transform: translateX(14px);
+}
+
+/* metric 卡片 */
+.metric-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.metric-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 12.5px;
+}
+.metric-key { color: var(--text-muted); flex-shrink: 0; }
+.metric-val {
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-weight: 500;
+  text-align: right;
+  word-break: break-all;
+}
+.metric-val.tex {
+  font-family: KaTeX_Main, var(--font-sans);
+  font-size: 13px;
+}
+
+/* 选取 picker */
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px;
+}
+.pick-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--transition);
+}
+.pick-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.pick-btn.selected {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.hint-block {
+  font-size: 12px;
+  color: var(--text-soft);
+  background: var(--bg-soft);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border-left: 2px solid var(--accent);
+}
+
+/* 向量列表 */
+.point-list, .vector-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 6px; }
+.vec-row {
+  display: grid;
+  grid-template-columns: 32px 1fr 1fr 1fr 24px;
+  gap: 4px;
+  align-items: center;
+}
+.vec-name {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent);
+  text-align: center;
+}
+.vec-input {
+  width: 100%;
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+  text-align: center;
+  outline: none;
+  transition: border var(--transition);
+}
+.vec-input:focus { border-color: var(--accent); }
+.vec-del {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 2px;
+  font-size: 14px;
+}
+.vec-del:hover { color: var(--danger); }
+
+.op-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+select {
+  padding: 5px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--text);
+  outline: none;
+  cursor: pointer;
+}
+select:focus { border-color: var(--accent); }
+
+/* AI 面板 */
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  transition: border var(--transition);
+  line-height: 1.6;
+}
+textarea:focus { border-color: var(--accent); }
+
+.ai-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.example-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.example-item {
+  padding: 8px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--text-soft);
+  cursor: pointer;
+  transition: all var(--transition);
+  line-height: 1.45;
+}
+.example-item:hover {
+  border-color: var(--accent);
+  background: #fff;
+  color: var(--text);
+}
+
+.ai-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 600px;
+  overflow-y: auto;
+}
+.empty-hint {
+  padding: 16px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.msg {
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  line-height: 1.65;
+  animation: msgFadeIn .3s var(--transition);
+}
+@keyframes msgFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.msg.user {
+  background: var(--accent-soft);
+  color: var(--text);
+  border-left: 2px solid var(--accent);
+}
+.msg.assistant {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.msg.assistant p { margin: 0 0 8px; }
+.msg.assistant p:last-child { margin: 0; }
+.msg.assistant code {
+  background: var(--bg-soft);
+  padding: 1px 5px;
+  border-radius: 3px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.msg.assistant pre {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  overflow-x: auto;
+  font-size: 12px;
+}
+.msg.assistant strong { color: var(--accent); }
+.msg-role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+}
+.thinking .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: thinking 1.2s infinite ease-in-out;
+}
+.thinking .dot:nth-child(2) { animation-delay: .15s; }
+.thinking .dot:nth-child(3) { animation-delay: .3s; }
+@keyframes thinking {
+  0%, 60%, 100% { transform: translateY(0); opacity: .4; }
+  30% { transform: translateY(-3px); opacity: 1; }
+}
+
+/* ============================================
+   弹窗
+   ============================================ */
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal.open { display: flex; }
+
+.modal-mask {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 30, 27, 0.45);
+  backdrop-filter: blur(4px);
+  animation: maskFade .25s var(--transition);
+}
+@keyframes maskFade { from {opacity:0;} to {opacity:1;} }
+
+.modal-card {
+  position: relative;
+  width: 480px;
+  max-width: 92vw;
+  max-height: 88vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: cardFade .25s var(--transition);
+  overflow: hidden;
+}
+@keyframes cardFade {
+  from { opacity: 0; transform: scale(.97) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.modal-head {
+  padding: 16px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-soft);
+}
+.modal-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+}
+.modal-foot {
+  padding: 14px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+}
+
+.form-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.form-row label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.form-row input, .form-row textarea {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border var(--transition);
+}
+.form-row input:focus, .form-row textarea:focus { border-color: var(--accent); }
+
+.form-hint {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.modal-body p {
+  margin: 0 0 10px;
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+.modal-body p strong { color: var(--text); }
+
+/* ============================================
+   toast
+   ============================================ */
+.toast {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translate(-50%, -16px);
+  padding: 10px 18px;
+  background: var(--text);
+  color: var(--text-inverse);
+  border-radius: var(--radius);
+  font-size: 13px;
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  pointer-events: none;
+  transition: all .25s var(--transition);
+  z-index: 200;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.toast.success { background: var(--success); }
+.toast.error { background: var(--danger); }
+
+/* ============================================
+   滚动条美化
+   ============================================ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ============================================
+   响应式
+   ============================================ */
+@media (max-width: 1100px) {
+  .layout { grid-template-columns: 200px 1fr 300px; }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 56px 1fr 300px; }
+  .nav-item span { display: none; }
+  .sidebar-footer { display: none; }
+  .brand-sub { display: none; }
+}
+
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" />
+<!-- KaTeX 用于公式渲染 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<!-- Three.js 通过 importmap 加载 -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+
+<!-- 顶部栏 -->
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 7l9-4 9 4-9 4-9-4z"/>
+        <path d="M3 12l9 4 9-4"/>
+        <path d="M3 17l9 4 9-4"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>立几工坊</h1>
+      <span class="brand-sub">高中立体几何 · 可视化教学</span>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-ghost" id="btn-help" title="使用提示">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17" r=".5" fill="currentColor"/></svg>
+      <span>使用提示</span>
+    </button>
+    <button class="btn btn-primary" id="btn-settings">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>AI 设置</span>
+    </button>
+  </div>
+</header>
+
+<!-- 主体三栏 -->
+<main class="layout">
+
+  <!-- 左侧导航 -->
+  <aside class="sidebar">
+    <nav class="nav">
+      <button class="nav-item active" data-module="solid">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L4 7v10l8 5 8-5V7z"/><path d="M4 7l8 5 8-5"/><path d="M12 12v10"/></svg>
+        <span>空间几何体</span>
+      </button>
+      <button class="nav-item" data-module="relation">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18"/><path d="M5 6l14 12"/><circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+        <span>位置关系</span>
+      </button>
+      <button class="nav-item" data-module="vector">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V3"/><path d="M3 21h18"/><path d="M3 21l8-8 4 4 6-9"/></svg>
+        <span>空间向量</span>
+      </button>
+      <button class="nav-item" data-module="ai">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v2h2a3 3 0 0 1 3 3v3a4 4 0 0 1-4 4h-1l-3 4-3-4H9a4 4 0 0 1-4-4v-3a3 3 0 0 1 3-3h2V6a4 4 0 0 1 2-3.46"/><circle cx="9.5" cy="11.5" r=".75" fill="currentColor"/><circle cx="14.5" cy="11.5" r=".75" fill="currentColor"/></svg>
+        <span>AI 解题助手</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="hint-card">
+        <div class="hint-title">快捷操作</div>
+        <div class="hint-row"><kbd>左键</kbd>旋转</div>
+        <div class="hint-row"><kbd>右键</kbd>平移</div>
+        <div class="hint-row"><kbd>滚轮</kbd>缩放</div>
+        <div class="hint-row"><kbd>R</kbd>复位视角</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 中央 3D 画布 -->
+  <section class="viewport">
+    <div id="canvas-container"></div>
+    <div class="viewport-overlay">
+      <div class="overlay-info" id="info-panel">
+        <span class="info-tag" id="info-tag">几何体</span>
+        <span class="info-detail" id="info-detail">正方体 · 边长 4</span>
+      </div>
+      <div class="overlay-controls">
+        <button class="icon-btn" id="btn-reset" title="复位视角">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-axis" title="坐标轴">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 19V5h14"/><path d="M5 19h14"/><path d="M9 19V9"/><path d="M13 19v-6"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-label" title="顶点标签">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-screenshot" title="截图">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- 标签层 -->
+    <div id="label-layer" class="label-layer"></div>
+  </section>
+
+  <!-- 右侧控制面板 -->
+  <aside class="panel">
+    <!-- 几何体面板 -->
+    <div class="panel-section" data-panel="solid">
+      <div class="section-title">几何体类型</div>
+      <div class="chip-group" id="solid-types">
+        <button class="chip active" data-solid="cube">正方体</button>
+        <button class="chip" data-solid="cuboid">长方体</button>
+        <button class="chip" data-solid="prism3">三棱柱</button>
+        <button class="chip" data-solid="prism6">六棱柱</button>
+        <button class="chip" data-solid="pyramid3">三棱锥</button>
+        <button class="chip" data-solid="pyramid4">四棱锥</button>
+        <button class="chip" data-solid="frustum">棱台</button>
+        <button class="chip" data-solid="cylinder">圆柱</button>
+        <button class="chip" data-solid="cone">圆锥</button>
+        <button class="chip" data-solid="conefrustum">圆台</button>
+        <button class="chip" data-solid="sphere">球</button>
+        <button class="chip" data-solid="tetra">正四面体</button>
+      </div>
+
+      <div class="section-title">参数</div>
+      <div id="solid-params" class="param-list"></div>
+
+      <div class="section-title">显示选项</div>
+      <div class="toggle-list">
+        <label class="toggle"><input type="checkbox" id="opt-edges" checked /><span>显示棱</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-vertices" checked /><span>显示顶点</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-labels" checked /><span>顶点标签</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-transparent" checked /><span>面半透明</span></label>
+        <label class="toggle"><input type="checkbox" id="opt-spin" /><span>自动旋转</span></label>
+      </div>
+
+      <div class="section-title">度量信息</div>
+      <div class="metric-card" id="solid-metrics">
+        <div class="metric-row"><span class="metric-key">体积</span><span class="metric-val" id="metric-volume">—</span></div>
+        <div class="metric-row"><span class="metric-key">表面积</span><span class="metric-val" id="metric-area">—</span></div>
+        <div class="metric-row"><span class="metric-key">公式</span><span class="metric-val tex" id="metric-formula">—</span></div>
+      </div>
+    </div>
+
+    <!-- 位置关系面板 -->
+    <div class="panel-section hidden" data-panel="relation">
+      <div class="section-title">研究对象</div>
+      <div class="chip-group">
+        <button class="chip active" data-relation="line-line">直线 与 直线</button>
+        <button class="chip" data-relation="line-plane">直线 与 平面</button>
+        <button class="chip" data-relation="plane-plane">平面 与 平面</button>
+        <button class="chip" data-relation="point-plane">点 到 平面</button>
+      </div>
+
+      <div class="section-title">载体</div>
+      <div class="chip-group">
+        <button class="chip active" data-carrier="cube">正方体 ABCD-A'B'C'D'</button>
+        <button class="chip" data-carrier="pyramid4">四棱锥 P-ABCD</button>
+        <button class="chip" data-carrier="prism3">三棱柱</button>
+      </div>
+
+      <div class="section-title">选取元素</div>
+      <div class="hint-block">点击下方按钮组选择顶点，自动构造直线 / 平面 / 点。</div>
+      <div id="relation-picker" class="picker"></div>
+
+      <div class="section-title">结果</div>
+      <div class="metric-card" id="relation-result">
+        <div class="metric-row"><span class="metric-key">关系</span><span class="metric-val" id="rel-type">请选取元素</span></div>
+        <div class="metric-row"><span class="metric-key">夹角</span><span class="metric-val" id="rel-angle">—</span></div>
+        <div class="metric-row"><span class="metric-key">距离</span><span class="metric-val" id="rel-distance">—</span></div>
+      </div>
+      <button class="btn btn-secondary full" id="btn-relation-clear">清除选择</button>
+    </div>
+
+    <!-- 向量面板 -->
+    <div class="panel-section hidden" data-panel="vector">
+      <div class="section-title">坐标系</div>
+      <div class="hint-block">在场景中显示空间直角坐标系 O-xyz。下面输入点坐标即可可视化。</div>
+
+      <div class="section-title">点</div>
+      <div id="vector-points" class="point-list"></div>
+      <button class="btn btn-secondary full" id="btn-add-point">+ 添加点</button>
+
+      <div class="section-title">向量</div>
+      <div id="vector-list" class="vector-list"></div>
+      <button class="btn btn-secondary full" id="btn-add-vector">+ 添加向量</button>
+
+      <div class="section-title">运算</div>
+      <div class="metric-card" id="vector-ops">
+        <div class="op-row">
+          <select id="op-type">
+            <option value="dot">点积 a·b</option>
+            <option value="cross">叉积 a×b</option>
+            <option value="angle">夹角 ⟨a,b⟩</option>
+            <option value="length">模长 |a|</option>
+            <option value="normal">面 ABC 的法向量</option>
+          </select>
+          <select id="op-arg1"></select>
+          <select id="op-arg2"></select>
+        </div>
+        <button class="btn btn-primary full" id="btn-op-compute">计算</button>
+        <div class="metric-row"><span class="metric-key">结果</span><span class="metric-val tex" id="op-result">—</span></div>
+      </div>
+    </div>
+
+    <!-- AI 助手面板 -->
+    <div class="panel-section hidden" data-panel="ai">
+      <div class="section-title">题目</div>
+      <textarea id="ai-input" placeholder="在此输入立体几何题目，例如：&#10;在正方体 ABCD-A'B'C'D' 中，求异面直线 AC 与 BD' 所成角的余弦值。" rows="5"></textarea>
+      <div class="ai-actions">
+        <button class="btn btn-secondary" id="btn-ai-clear">清空</button>
+        <button class="btn btn-primary" id="btn-ai-send">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+          <span>请 AI 解答</span>
+        </button>
+      </div>
+
+      <div class="section-title">示例题目</div>
+      <div class="example-list" id="ai-examples"></div>
+
+      <div class="section-title">对话</div>
+      <div id="ai-thread" class="ai-thread">
+        <div class="empty-hint">AI 解答会显示在这里。第一次使用请先在右上角“AI 设置”中配置 OpenAI 兼容 API。</div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- AI 设置弹窗 -->
+<div class="modal" id="modal-settings">
+  <div class="modal-mask"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">AI 服务设置</div>
+      <button class="icon-btn" id="modal-close">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <label>API Base URL</label>
+        <input type="text" id="cfg-base" placeholder="https://api.openai.com/v1" />
+        <span class="form-hint">兼容 OpenAI 协议的服务，例如官方 / DeepSeek / Kimi / 智谱 / 自建网关。</span>
+      </div>
+      <div class="form-row">
+        <label>API Key</label>
+        <input type="password" id="cfg-key" placeholder="sk-..." />
+        <span class="form-hint">仅保存在浏览器 localStorage 本地，不会上传到任何服务器。</span>
+      </div>
+      <div class="form-row">
+        <label>模型 Model</label>
+        <input type="text" id="cfg-model" placeholder="gpt-4o-mini" />
+      </div>
+      <div class="form-row">
+        <label>系统提示（可选）</label>
+        <textarea id="cfg-system" rows="3" placeholder="你是一位耐心的高中数学老师..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-secondary" id="cfg-test">测试连通</button>
+      <button class="btn btn-primary" id="cfg-save">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 帮助弹窗 -->
+<div class="modal" id="modal-help">
+  <div class="modal-mask"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <div class="modal-title">使用提示</div>
+      <button class="icon-btn" id="help-close">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p><strong>1. 空间几何体</strong>：选择类型并调节参数，自动显示体积/表面积公式与计算值。</p>
+      <p><strong>2. 位置关系</strong>：选择载体（正方体等），点击顶点构造直线、平面或点，自动判定关系并计算夹角与距离。</p>
+      <p><strong>3. 空间向量</strong>：输入点坐标，进行点积、叉积、求法向量、计算夹角等运算，结果同步到 3D 视图。</p>
+      <p><strong>4. AI 助手</strong>：在右上角配置 OpenAI 兼容 API（base URL、key、model），即可输入题目让 AI 解答并讲解。</p>
+      <p>本工具完全在浏览器本地运行，无需后端，开盖即用。</p>
+    </div>
+  </div>
+</div>
+
+<!-- toast -->
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import*as a from"three";import{OrbitControls as Ne}from"three/addons/controls/OrbitControls.js";var w={bg:16053230,axisX:12597547,axisY:3046706,axisZ:1402304,edge:2039323,vertex:2039323,face:13198402,highlight:14317398,ground:13947592},U=class{constructor(t,n){this.container=t,this.labelLayer=n,this.labels=[],this.dynamicGroup=new a.Group,this.staticGroup=new a.Group,this.spinning=!1,this.axisVisible=!0,this.pickHandlers=[],this.init()}init(){let{container:t}=this,n=t.clientWidth,s=t.clientHeight;this.scene=new a.Scene,this.scene.background=new a.Color(w.bg),this.camera=new a.PerspectiveCamera(45,n/s,.1,200),this.camera.position.set(7,6,10),this.camera.lookAt(0,0,0),this.renderer=new a.WebGLRenderer({antialias:!0,alpha:!0,preserveDrawingBuffer:!0}),this.renderer.setPixelRatio(Math.min(window.devicePixelRatio,2)),this.renderer.setSize(n,s),this.renderer.shadowMap.enabled=!0,t.appendChild(this.renderer.domElement);let o=new a.AmbientLight(16777215,.78);this.scene.add(o);let r=new a.DirectionalLight(16777215,.55);r.position.set(8,12,6),this.scene.add(r);let c=new a.DirectionalLight(16769228,.18);c.position.set(-6,4,-4),this.scene.add(c),this.grid=new a.GridHelper(20,20,w.ground,w.ground),this.grid.material.opacity=.45,this.grid.material.transparent=!0,this.grid.position.y=-.001,this.scene.add(this.grid),this.axes=this.buildAxes(6),this.scene.add(this.axes),this.scene.add(this.staticGroup),this.scene.add(this.dynamicGroup),this.controls=new Ne(this.camera,this.renderer.domElement),this.controls.enableDamping=!0,this.controls.dampingFactor=.08,this.controls.target.set(0,1.5,0),this.controls.update(),this.raycaster=new a.Raycaster,this.raycaster.params.Points={threshold:.18},this.mouse=new a.Vector2,window.addEventListener("resize",()=>this.resize()),this.renderer.domElement.addEventListener("pointerdown",l=>this.onPointerDown(l)),this.clock=new a.Clock,this.animate()}buildAxes(t){let n=new a.Group;n.name="axes";let s=(r,c,l)=>{let d=new a.LineBasicMaterial({color:l,linewidth:2}),m=new a.BufferGeometry().setFromPoints([r,c]);return new a.Line(m,d)};n.add(s(new a.Vector3(-t,0,0),new a.Vector3(t,0,0),w.axisX)),n.add(s(new a.Vector3(0,-t,0),new a.Vector3(0,t,0),w.axisY)),n.add(s(new a.Vector3(0,0,-t),new a.Vector3(0,0,t),w.axisZ));let o=(r,c)=>{let l=new a.ArrowHelper(r.clone().normalize(),new a.Vector3(0,0,0),t,c,.32,.18);return l.line.visible=!1,l};return n.add(o(new a.Vector3(1,0,0),w.axisX)),n.add(o(new a.Vector3(0,1,0),w.axisY)),n.add(o(new a.Vector3(0,0,1),w.axisZ)),n}setAxisVisible(t){this.axisVisible=t,this.axes.visible=t,this.grid.visible=t}setSpin(t){this.spinning=t}resize(){let t=this.container.clientWidth,n=this.container.clientHeight;this.camera.aspect=t/n,this.camera.updateProjectionMatrix(),this.renderer.setSize(t,n)}resetView(t){t?this.controls.target.copy(t):this.controls.target.set(0,1.5,0),this.camera.position.set(7,6,10),this.controls.update()}add(t){this.dynamicGroup.add(t)}remove(t){this.dynamicGroup.remove(t)}clear(){for(;this.dynamicGroup.children.length;){let t=this.dynamicGroup.children[0];this.disposeDeep(t),this.dynamicGroup.remove(t)}this.clearLabels()}disposeDeep(t){t.traverse?.(n=>{n.geometry&&n.geometry.dispose?.(),n.material&&(Array.isArray(n.material)?n.material.forEach(s=>s.dispose?.()):n.material.dispose?.())})}addLabel(t,n,s={}){let o=document.createElement("div");o.className="scene-label"+(s.className?" "+s.className:""),o.textContent=t,s.color&&(o.style.color=s.color),this.labelLayer.appendChild(o);let r={el:o,pos:n.clone(),offset:s.offset??new a.Vector3(0,0,0)};return this.labels.push(r),r}clearLabels(){this.labels.forEach(t=>t.el.remove()),this.labels=[]}updateLabels(){let t=this.container.clientWidth,n=this.container.clientHeight;for(let s of this.labels){let o=s.pos.clone().add(s.offset);o.project(this.camera);let r=(o.x*.5+.5)*t,c=(-o.y*.5+.5)*n,l=o.z<1&&o.z>-1&&r>=-50&&r<=t+50&&c>=-50&&c<=n+50;s.el.style.display=l?"block":"none",s.el.style.left=r+"px",s.el.style.top=c+"px"}}onPickVertex(t){this.pickHandlers.push(t)}clearPickHandlers(){this.pickHandlers=[]}onPointerDown(t){if(!this.pickHandlers.length)return;let n=this.renderer.domElement.getBoundingClientRect();this.mouse.x=(t.clientX-n.left)/n.width*2-1,this.mouse.y=-((t.clientY-n.top)/n.height)*2+1,this.raycaster.setFromCamera(this.mouse,this.camera);let s=[];this.dynamicGroup.traverse(r=>{r.userData?.pickable&&s.push(r)});let o=this.raycaster.intersectObjects(s,!1);if(o.length){let r=o[0];this.pickHandlers.forEach(c=>c(r.object.userData))}}animate(){requestAnimationFrame(()=>this.animate());let t=this.clock.getDelta();this.spinning&&(this.dynamicGroup.rotation.y+=t*.45),this.controls.update(),this.renderer.render(this.scene,this.camera),this.updateLabels()}screenshot(){return this.renderer.domElement.toDataURL("image/png")}},g={edges(e,t=w.edge,n=1.5){let s=new a.EdgesGeometry(e,1),o=new a.LineBasicMaterial({color:t,linewidth:n});return new a.LineSegments(s,o)},faceMesh(e,t=w.face,n=.32){let s=new a.MeshLambertMaterial({color:t,transparent:!0,opacity:n,side:a.DoubleSide,depthWrite:!1});return new a.Mesh(e,s)},vertex(e,t=.07,n=w.vertex,s={}){let o=new a.SphereGeometry(t,16,16),r=new a.MeshBasicMaterial({color:n}),c=new a.Mesh(o,r);return c.position.copy(e),c.userData={pickable:!0,type:"vertex",...s},c},segment(e,t,n=w.edge,s=2,o=!1){let r=new a.BufferGeometry().setFromPoints([e,t]),c=o?new a.LineDashedMaterial({color:n,linewidth:s,dashSize:.18,gapSize:.12}):new a.LineBasicMaterial({color:n,linewidth:s}),l=new a.Line(r,c);return o&&l.computeLineDistances(),l},triangleFace(e,t,n,s=w.highlight,o=.28){let r=new a.BufferGeometry;r.setAttribute("position",new a.Float32BufferAttribute([e.x,e.y,e.z,t.x,t.y,t.z,n.x,n.y,n.z],3)),r.computeVertexNormals();let c=new a.MeshBasicMaterial({color:s,transparent:!0,opacity:o,side:a.DoubleSide,depthWrite:!1});return new a.Mesh(r,c)},polygonFace(e,t=w.highlight,n=.28){let s=new a.BufferGeometry,o=[];for(let c=1;c<e.length-1;c++)o.push(e[0].x,e[0].y,e[0].z),o.push(e[c].x,e[c].y,e[c].z),o.push(e[c+1].x,e[c+1].y,e[c+1].z);s.setAttribute("position",new a.Float32BufferAttribute(o,3)),s.computeVertexNormals();let r=new a.MeshBasicMaterial({color:t,transparent:!0,opacity:n,side:a.DoubleSide,depthWrite:!1});return new a.Mesh(s,r)},arrow(e,t,n=w.highlight){let s=t.length();return s<1e-6?null:new a.ArrowHelper(t.clone().normalize(),e.clone(),s,n,Math.min(.28,s*.18),Math.min(.16,s*.1))}},y=w;function z(e,t,n,s,o={}){let r=new a.Group,c=o.showFace!==!1,l=o.showEdge!==!1;if(c)for(let d of n){let m=d.map(i=>e[i]),h=g.polygonFace(m,o.faceColor??y.face,o.faceOpacity??.22);r.add(h)}if(l)for(let[d,m]of t){let h=g.segment(e[d],e[m],y.edge,2);r.add(h)}return{group:r,vertices:e,edges:t,faces:n,vertexNames:s}}function le(e,t,n){let s=e/2,o=n/2,r=t/2,c=[new a.Vector3(-s,0,r),new a.Vector3(s,0,r),new a.Vector3(s,0,-r),new a.Vector3(-s,0,-r),new a.Vector3(-s,n,r),new a.Vector3(s,n,r),new a.Vector3(s,n,-r),new a.Vector3(-s,n,-r)];return z(c,[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]],[[0,1,2,3],[4,5,6,7],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]],["A","B","C","D","A'","B'","C'","D'"])}function Q(e){return le(e,e,e)}function K(e,t,n){let s=t/(2*Math.sin(Math.PI/e)),o=[];for(let i=0;i<e;i++){let f=Math.PI*2*i/e-Math.PI/2;o.push(new a.Vector3(s*Math.cos(f),0,s*Math.sin(f)))}for(let i=0;i<e;i++){let f=Math.PI*2*i/e-Math.PI/2;o.push(new a.Vector3(s*Math.cos(f),n,s*Math.sin(f)))}let r=[];for(let i=0;i<e;i++)r.push([i,(i+1)%e]),r.push([e+i,e+(i+1)%e]),r.push([i,e+i]);let c=[];for(let i=0;i<e;i++)c.push(i);let l=[];for(let i=0;i<e;i++)l.push(e+i);let d=[c,l];for(let i=0;i<e;i++)d.push([i,(i+1)%e,e+(i+1)%e,e+i]);let m="ABCDEFGH",h=[];for(let i=0;i<e;i++)h.push(m[i]);for(let i=0;i<e;i++)h.push(m[i]+"'");return z(o,r,d,h)}function W(e,t,n){let s=t/(2*Math.sin(Math.PI/e)),o=[];for(let i=0;i<e;i++){let f=Math.PI*2*i/e-Math.PI/2;o.push(new a.Vector3(s*Math.cos(f),0,s*Math.sin(f)))}o.push(new a.Vector3(0,n,0));let r=e,c=[];for(let i=0;i<e;i++)c.push([i,(i+1)%e]),c.push([i,r]);let l=[];for(let i=0;i<e;i++)l.push(i);let d=[l];for(let i=0;i<e;i++)d.push([i,(i+1)%e,r]);let m="ABCDEFGH",h=[];for(let i=0;i<e;i++)h.push(m[i]);return h.push("P"),z(o,c,d,h)}function ze(e,t,n,s){let o=t/(2*Math.sin(Math.PI/e)),r=n/(2*Math.sin(Math.PI/e)),c=[];for(let u=0;u<e;u++){let E=Math.PI*2*u/e-Math.PI/2;c.push(new a.Vector3(o*Math.cos(E),0,o*Math.sin(E)))}for(let u=0;u<e;u++){let E=Math.PI*2*u/e-Math.PI/2;c.push(new a.Vector3(r*Math.cos(E),s,r*Math.sin(E)))}let l=[];for(let u=0;u<e;u++)l.push([u,(u+1)%e]),l.push([e+u,e+(u+1)%e]),l.push([u,e+u]);let d=[];for(let u=0;u<e;u++)d.push(u);let m=[];for(let u=0;u<e;u++)m.push(e+u);let h=[d,m];for(let u=0;u<e;u++)h.push([u,(u+1)%e,e+(u+1)%e,e+u]);let i="ABCDEFGH",f=[];for(let u=0;u<e;u++)f.push(i[u]);for(let u=0;u<e;u++)f.push(i[u]+"'");return z(c,l,h,f)}function Oe(e){let t=e/Math.sqrt(3),n=[];for(let l=0;l<3;l++){let d=Math.PI*2*l/3-Math.PI/2;n.push(new a.Vector3(t*Math.cos(d),0,t*Math.sin(d)))}let s=e*Math.sqrt(2/3);return n.push(new a.Vector3(0,s,0)),z(n,[[0,1],[1,2],[2,0],[0,3],[1,3],[2,3]],[[0,1,2],[0,1,3],[1,2,3],[2,0,3]],["A","B","C","P"])}function qe(e,t){let n=new a.Group,s=new a.CylinderGeometry(e,e,t,48);s.translate(0,t/2,0),n.add(g.faceMesh(s,y.face,.22)),n.add(R(e,t,y.edge)),n.add(R(e,0,y.edge));let o=g.segment(new a.Vector3(e,0,0),new a.Vector3(e,t,0),y.edge,2);n.add(o);let r=g.segment(new a.Vector3(0,0,0),new a.Vector3(0,t,0),12092730,1.5,!0);n.add(r);let c=[new a.Vector3(0,0,0),new a.Vector3(0,t,0),new a.Vector3(e,0,0),new a.Vector3(e,t,0)];return{group:n,vertices:c,edges:[],faces:[],vertexNames:["O","O'","A","A'"]}}function Ge(e,t){let n=new a.Group,s=new a.ConeGeometry(e,t,48);s.translate(0,t/2,0),n.add(g.faceMesh(s,y.face,.22)),n.add(R(e,0,y.edge));let o=g.segment(new a.Vector3(e,0,0),new a.Vector3(0,t,0),y.edge,2);n.add(o);let r=g.segment(new a.Vector3(0,0,0),new a.Vector3(0,t,0),12092730,1.5,!0);n.add(r);let c=[new a.Vector3(0,0,0),new a.Vector3(0,t,0),new a.Vector3(e,0,0)];return{group:n,vertices:c,edges:[],faces:[],vertexNames:["O","P","A"]}}function je(e,t,n){let s=new a.Group,o=new a.CylinderGeometry(t,e,n,48);o.translate(0,n/2,0),s.add(g.faceMesh(o,y.face,.22)),s.add(R(e,0,y.edge)),s.add(R(t,n,y.edge));let r=g.segment(new a.Vector3(e,0,0),new a.Vector3(t,n,0),y.edge,2);s.add(r);let c=g.segment(new a.Vector3(0,0,0),new a.Vector3(0,n,0),12092730,1.5,!0);s.add(c);let l=[new a.Vector3(0,0,0),new a.Vector3(0,n,0),new a.Vector3(e,0,0),new a.Vector3(t,n,0)];return{group:s,vertices:l,edges:[],faces:[],vertexNames:["O","O'","A","A'"]}}function _e(e){let t=new a.Group,n=new a.SphereGeometry(e,48,32);n.translate(0,e,0),t.add(g.faceMesh(n,y.face,.2));let s=new a.WireframeGeometry(new a.SphereGeometry(e,16,12)),o=new a.LineBasicMaterial({color:y.edge,transparent:!0,opacity:.18}),r=new a.LineSegments(s,o);r.position.y=e,t.add(r);let c=R(e,e,y.edge);t.add(c);let l=[new a.Vector3(0,e,0),new a.Vector3(0,2*e,0),new a.Vector3(0,0,0),new a.Vector3(e,e,0)];return{group:t,vertices:l,edges:[],faces:[],vertexNames:["O","N","S","A"]}}function R(e,t,n){let o=[];for(let c=0;c<=64;c++){let l=Math.PI*2*c/64;o.push(new a.Vector3(e*Math.cos(l),t,e*Math.sin(l)))}let r=new a.BufferGeometry().setFromPoints(o);return new a.Line(r,new a.LineBasicMaterial({color:n,linewidth:2}))}var O={cube:{label:"正方体",params:[{key:"a",label:"边长 a",min:1,max:8,step:.2,default:4}],build:e=>Q(e.a),info:e=>({volume:Math.pow(e.a,3),area:6*e.a*e.a,formula:"V = a^3, \\quad S = 6a^2"})},cuboid:{label:"长方体",params:[{key:"a",label:"长 a",min:1,max:8,step:.2,default:5},{key:"b",label:"宽 b",min:1,max:8,step:.2,default:3},{key:"c",label:"高 c",min:1,max:8,step:.2,default:4}],build:e=>le(e.a,e.b,e.c),info:e=>({volume:e.a*e.b*e.c,area:2*(e.a*e.b+e.a*e.c+e.b*e.c),formula:"V = abc, \\quad S = 2(ab+ac+bc)"})},prism3:{label:"正三棱柱",params:[{key:"a",label:"底边 a",min:1,max:6,step:.2,default:3},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>K(3,e.a,e.h),info:e=>{let t=Math.sqrt(3)/4*e.a*e.a;return{volume:t*e.h,area:2*t+3*e.a*e.h,formula:"V = S_{\\text{底}} \\cdot h = \\dfrac{\\sqrt{3}}{4}a^2 h"}}},prism6:{label:"正六棱柱",params:[{key:"a",label:"底边 a",min:1,max:5,step:.2,default:2},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>K(6,e.a,e.h),info:e=>{let t=3*Math.sqrt(3)/2*e.a*e.a;return{volume:t*e.h,area:2*t+6*e.a*e.h,formula:"V = \\dfrac{3\\sqrt{3}}{2}a^2 h"}}},pyramid3:{label:"正三棱锥",params:[{key:"a",label:"底边 a",min:1,max:6,step:.2,default:3},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>W(3,e.a,e.h),info:e=>{let t=Math.sqrt(3)/4*e.a*e.a,n=Math.sqrt(e.h*e.h+e.a*e.a/12);return{volume:t*e.h/3,area:t+3*.5*e.a*n,formula:"V = \\dfrac{1}{3} S_{\\text{底}} h = \\dfrac{\\sqrt{3}}{12}a^2 h"}}},pyramid4:{label:"正四棱锥",params:[{key:"a",label:"底边 a",min:1,max:6,step:.2,default:4},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>W(4,e.a,e.h),info:e=>{let t=e.a*e.a,n=Math.sqrt(e.h*e.h+(e.a/2)**2);return{volume:t*e.h/3,area:t+4*(.5*e.a*n),formula:"V = \\dfrac{1}{3} a^2 h"}}},frustum:{label:"正四棱台",params:[{key:"a1",label:"下底 a₁",min:2,max:8,step:.2,default:5},{key:"a2",label:"上底 a₂",min:.5,max:7,step:.2,default:2},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>ze(4,e.a1,e.a2,e.h),info:e=>{let t=e.a1*e.a1,n=e.a2*e.a2;return{volume:(t+n+Math.sqrt(t*n))*e.h/3,area:t+n+2*(e.a1+e.a2)*Math.sqrt(e.h*e.h+((e.a1-e.a2)/2)**2),formula:"V = \\dfrac{1}{3}(S_1 + S_2 + \\sqrt{S_1 S_2}) h"}}},tetra:{label:"正四面体",params:[{key:"a",label:"棱长 a",min:1,max:6,step:.2,default:3}],build:e=>Oe(e.a),info:e=>({volume:Math.sqrt(2)/12*Math.pow(e.a,3),area:Math.sqrt(3)*e.a*e.a,formula:"V = \\dfrac{\\sqrt{2}}{12}a^3, \\quad S = \\sqrt{3}a^2"})},cylinder:{label:"圆柱",params:[{key:"r",label:"底面半径 r",min:.5,max:4,step:.1,default:2},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>qe(e.r,e.h),info:e=>({volume:Math.PI*e.r*e.r*e.h,area:2*Math.PI*e.r*(e.r+e.h),formula:"V = \\pi r^2 h, \\quad S = 2\\pi r(r + h)"})},cone:{label:"圆锥",params:[{key:"r",label:"底面半径 r",min:.5,max:4,step:.1,default:2},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>Ge(e.r,e.h),info:e=>{let t=Math.sqrt(e.r*e.r+e.h*e.h);return{volume:Math.PI*e.r*e.r*e.h/3,area:Math.PI*e.r*(e.r+t),formula:"V = \\dfrac{1}{3}\\pi r^2 h, \\quad S = \\pi r(r + l)"}}},conefrustum:{label:"圆台",params:[{key:"r1",label:"下底半径 r₁",min:1,max:4,step:.1,default:2.5},{key:"r2",label:"上底半径 r₂",min:.3,max:3,step:.1,default:1},{key:"h",label:"高 h",min:1,max:8,step:.2,default:4}],build:e=>je(e.r1,e.r2,e.h),info:e=>{let t=Math.sqrt(e.h*e.h+(e.r1-e.r2)**2);return{volume:Math.PI*e.h*(e.r1*e.r1+e.r2*e.r2+e.r1*e.r2)/3,area:Math.PI*(e.r1*e.r1+e.r2*e.r2+(e.r1+e.r2)*t),formula:"V = \\dfrac{\\pi h}{3}(r_1^2 + r_2^2 + r_1 r_2)"}}},sphere:{label:"球",params:[{key:"r",label:"半径 r",min:.5,max:4,step:.1,default:2.5}],build:e=>_e(e.r),info:e=>({volume:4/3*Math.PI*Math.pow(e.r,3),area:4*Math.PI*e.r*e.r,formula:"V = \\dfrac{4}{3}\\pi r^3, \\quad S = 4\\pi r^2"})}};function de(e,t,n={}){let{showVertex:s=!0,showLabel:o=!0,showEdge:r=!0,showFace:c=!0,transparent:l=!0}=n,d=new a.Group;t.group&&(!c||!r?t.group.children.forEach(i=>{let f=i.type==="Line"||i.type==="LineSegments"||i.type==="LineLoop";f&&!r||!f&&!c||d.add(i.clone())}):d.add(t.group),l===!1?d.traverse(i=>{i.material&&i.material.transparent&&(i.material.opacity=.55)}):d.traverse(i=>{i.material&&i.material.transparent&&i.material.opacity>.05&&i.type})),e.add(d);let m=t.vertices||[],h=t.vertexNames||[];for(let i=0;i<m.length;i++){if(s){let f=g.vertex(m[i],.075,y.vertex,{index:i,name:h[i],pos:m[i].clone()});e.add(f)}o&&h[i]&&e.addLabel(h[i],m[i],{offset:new a.Vector3(0,.18,0)})}}function ee(e,t){let n=O[e];if(!n)return"";let s=n.params.map(o=>`${o.label}=${(+t[o.key]).toFixed(1)}`);return`${n.label} · ${s.join(" / ")}`}var Ue={cube:()=>Q(4),pyramid4:()=>W(4,4,4),prism3:()=>K(3,3,4)},q={"line-line":{split:[2,2],hint:"依次选取直线₁的两端点，再选取直线₂的两端点"},"line-plane":{split:[2,3],hint:"依次选取直线的两端点，再选取平面上不共线的三个点"},"plane-plane":{split:[3,3],hint:"依次选取平面₁上不共线的三点，再选取平面₂上的三点"},"point-plane":{split:[1,3],hint:"先选取一个点，再选取平面上的三点"}},X=class{constructor(t){this.scene=t,this.carrier="cube",this.relType="line-line",this.selected=[],this.carrierData=null,this.callbacks={}}on(t,n){this.callbacks[t]=n}emit(t,n){this.callbacks[t]?.(n)}setCarrier(t){this.carrier=t,this.selected=[],this.render()}setRelationType(t){this.relType=t,this.selected=[],this.render(),this.emit("reset")}pickVertex(t){let n=q[this.relType].split.reduce((o,r)=>o+r,0),s=this.selected.indexOf(t);if(s>=0)this.selected.splice(s,1);else{if(this.selected.length>=n)return;this.selected.push(t)}this.render(),this.compute()}clear(){this.selected=[],this.render(),this.compute()}render(){this.scene.clear(),this.scene.clearPickHandlers();let t=Ue[this.carrier]();this.carrierData=t,this.scene.add(t.group);for(let n=0;n<t.vertices.length;n++){let s=g.vertex(t.vertices[n],.085,y.vertex,{type:"vertex",index:n,name:t.vertexNames[n]});this.scene.add(s),this.scene.addLabel(t.vertexNames[n],t.vertices[n],{offset:new a.Vector3(0,.2,0)})}this.scene.onPickVertex(({type:n,index:s})=>{n==="vertex"&&s!==void 0&&this.pickVertex(s)}),this.highlightSelection(),this.emit("updateHint")}highlightSelection(){let t=this.carrierData.vertices,n=q[this.relType].split,s=[y.highlight,5208924],o=0;for(let r=0;r<n.length;r++){let c=this.selected.slice(o,o+n[r]),l=s[r];if(c.forEach(d=>{let m=g.vertex(t[d],.13,l,{type:"vertex",index:d});m.material.transparent=!0,m.material.opacity=.95,this.scene.add(m)}),c.length===n[r]&&n[r]!==1){if(n[r]===2){let d=t[c[0]],m=t[c[1]],h=m.clone().sub(d).normalize(),i=.5,f=g.segment(d.clone().add(h.clone().multiplyScalar(-i)),m.clone().add(h.clone().multiplyScalar(i)),l,3);this.scene.add(f)}else if(n[r]===3){let d=g.triangleFace(t[c[0]],t[c[1]],t[c[2]],l,.32);this.scene.add(d),[[0,1],[1,2],[2,0]].forEach(([m,h])=>{this.scene.add(g.segment(t[c[m]],t[c[h]],l,2.5))})}}o+=n[r]}}compute(){let t=q[this.relType].split.reduce((c,l)=>c+l,0);if(this.selected.length<t){this.emit("result",{ready:!1});return}let n=this.carrierData.vertices,s=this.carrierData.vertexNames,o=this.selected.map(c=>({pos:n[c],name:s[c]})),r={ready:!0};if(this.relType==="line-line"){let[c,l,d,m]=o;r=Ke(c,l,d,m)}else if(this.relType==="line-plane"){let[c,l,d,m,h]=o;r=We(c,l,d,m,h)}else if(this.relType==="plane-plane"){let[c,l,d,m,h,i]=o;r=Xe(c,l,d,m,h,i)}else if(this.relType==="point-plane"){let[c,l,d,m]=o;r=Ye(c,l,d,m)}this.emit("result",{ready:!0,...r})}getCurrentHint(){let t=q[this.relType].split,n=t.reduce((d,m)=>d+m,0),s=this.selected.length,o=q[this.relType].hint,r=0,c=0;for(let d=0;d<t.length;d++){if(r+=t[d],s<r){c=d;break}s===r&&(c=d+1)}let l=this.relType==="line-line"?["直线₁","直线₂"]:this.relType==="line-plane"?["直线","平面"]:this.relType==="plane-plane"?["平面₁","平面₂"]:["点","平面"];if(s<n){let d=r-s,m=l[Math.min(c,l.length-1)];return`${o} · 当前选取 ${m} 还需 ${d} 个`}return o+" · 已完成选取"}},v=1e-6;function Ke(e,t,n,s){let o=t.pos.clone().sub(e.pos),r=s.pos.clone().sub(n.pos);if(o.length()<v||r.length()<v)return{type:"请选取不同的点"};let c=new a.Vector3().crossVectors(o,r),l=c.length()<v,d=n.pos.clone().sub(e.pos),m=new a.Vector3().crossVectors(o,r).dot(d),h=Math.abs(m)<v,i;if(l){let M=s.pos.clone().sub(e.pos);new a.Vector3().crossVectors(o,M).length()<v?i="两直线重合":i=`${e.name}${t.name} ∥ ${n.name}${s.name}（平行）`}else h?i=`${e.name}${t.name} 与 ${n.name}${s.name} 相交（共面）`:i=`${e.name}${t.name} 与 ${n.name}${s.name} 是异面直线`;let f=o.dot(r)/(o.length()*r.length()),E=`${(Math.acos(Math.min(1,Math.max(-1,Math.abs(f))))*180/Math.PI).toFixed(2)}° · cos = ${Math.abs(f).toFixed(4)}`,x="—";if(h)l&&i!=="两直线重合"?x=`${(new a.Vector3().crossVectors(d,o).length()/o.length()).toFixed(4)}`:i.includes("相交")&&(x="0（相交）");else{let M=c.clone().normalize();x=`${Math.abs(d.dot(M)).toFixed(4)}`}return{type:i,angle:E,distance:x}}function We(e,t,n,s,o){let r=t.pos.clone().sub(e.pos),c=s.pos.clone().sub(n.pos),l=o.pos.clone().sub(n.pos),d=new a.Vector3().crossVectors(c,l);if(r.length()<v)return{type:"直线退化"};if(d.length()<v)return{type:"平面退化（三点共线）"};let m=r.dot(d),h=Math.abs(m)<v,i=e.pos.clone().sub(n.pos).dot(d)/d.length(),f=Math.abs(i)<v,u;h?u=f?`直线 ${e.name}${t.name} 在平面 ${n.name}${s.name}${o.name} 内`:`直线 ${e.name}${t.name} ∥ 平面 ${n.name}${s.name}${o.name}`:new a.Vector3().crossVectors(r,d).length()<v?u=`直线 ${e.name}${t.name} ⊥ 平面 ${n.name}${s.name}${o.name}`:u=`直线 ${e.name}${t.name} 与平面 ${n.name}${s.name}${o.name} 相交（斜交）`;let E=Math.abs(m)/(r.length()*d.length()),M=`${(Math.asin(Math.min(1,Math.max(0,E)))*180/Math.PI).toFixed(2)}° · sin = ${E.toFixed(4)}`,b="—";return h&&!f?b=Math.abs(i).toFixed(4):h&&f?b="0（在平面内）":b="0（相交）",{type:u,angle:M,distance:b}}function Xe(e,t,n,s,o,r){let c=t.pos.clone().sub(e.pos),l=n.pos.clone().sub(e.pos),d=o.pos.clone().sub(s.pos),m=r.pos.clone().sub(s.pos),h=new a.Vector3().crossVectors(c,l),i=new a.Vector3().crossVectors(d,m);if(h.length()<v||i.length()<v)return{type:"平面退化"};let u=new a.Vector3().crossVectors(h,i).length()/(h.length()*i.length())<v,E;u?Math.abs(s.pos.clone().sub(e.pos).dot(h))/h.length()<v?E="两平面重合":E=`平面 ${e.name}${t.name}${n.name} ∥ 平面 ${s.name}${o.name}${r.name}`:Math.abs(h.dot(i))/(h.length()*i.length())<v?E=`平面 ${e.name}${t.name}${n.name} ⊥ 平面 ${s.name}${o.name}${r.name}`:E=`平面 ${e.name}${t.name}${n.name} 与平面 ${s.name}${o.name}${r.name} 相交`;let x=h.dot(i)/(h.length()*i.length()),b=`${(Math.acos(Math.min(1,Math.max(-1,Math.abs(x))))*180/Math.PI).toFixed(2)}° · cos = ${Math.abs(x).toFixed(4)}`,S="—";if(u){let A=Math.abs(s.pos.clone().sub(e.pos).dot(h))/h.length();S=A<v?"0（重合）":A.toFixed(4)}else S="0（相交）";return{type:E,angle:b,distance:S}}function Ye(e,t,n,s){let o=n.pos.clone().sub(t.pos),r=s.pos.clone().sub(t.pos),c=new a.Vector3().crossVectors(o,r);if(c.length()<v)return{type:"平面退化"};let l=e.pos.clone().sub(t.pos).dot(c)/c.length(),d=Math.abs(l);return{type:d<v?`点 ${e.name} 在平面 ${t.name}${n.name}${s.name} 上`:`点 ${e.name} 到平面 ${t.name}${n.name}${s.name} 的距离`,angle:"—",distance:d.toFixed(4)}}var he=[13198402,5208924,1402304,12092730,8077216,12597547,3046706],Y=class{constructor(t){this.scene=t,this.points=[{name:"A",x:2,y:0,z:0},{name:"B",x:0,y:2,z:0},{name:"C",x:0,y:0,z:2}],this.vectors=[{name:"a",from:"O",to:"A"},{name:"b",from:"O",to:"B"}],this.callbacks={}}on(t,n){this.callbacks[t]=n}emit(t,n){this.callbacks[t]?.(n)}addPoint(){let t=new Set(this.points.map(o=>o.name)),s=["A","B","C","D","E","F","G","H","M","N","P","Q"].find(o=>!t.has(o))||"P"+this.points.length;this.points.push({name:s,x:0,y:0,z:0}),this.render(),this.emit("changed")}removePoint(t){this.points=this.points.filter(n=>n.name!==t),this.vectors=this.vectors.filter(n=>n.from!==t&&n.to!==t),this.render(),this.emit("changed")}updatePoint(t,n,s){let o=this.points.find(r=>r.name===t);o&&(o[n]=parseFloat(s)||0,this.render(),this.emit("changed"))}addVector(){let t=new Set(this.vectors.map(r=>r.name)),s=["a","b","c","d","m","n","u","v"].find(r=>!t.has(r))||"v"+this.vectors.length,o=this.getAllPointNames();o.length<2||(this.vectors.push({name:s,from:o[0],to:o[1]}),this.render(),this.emit("changed"))}removeVector(t){this.vectors=this.vectors.filter(n=>n.name!==t),this.render(),this.emit("changed")}updateVector(t,n,s){let o=this.vectors.find(r=>r.name===t);o&&(o[n]=s,this.render(),this.emit("changed"))}getAllPointNames(){return["O",...this.points.map(t=>t.name)]}getPoint(t){if(t==="O")return new a.Vector3(0,0,0);let n=this.points.find(s=>s.name===t);return n?new a.Vector3(n.x,n.y,n.z):null}getVectorByName(t){let n=this.vectors.find(r=>r.name===t);if(!n)return null;let s=this.getPoint(n.from),o=this.getPoint(n.to);return!s||!o?null:{vec:o.clone().sub(s),from:s,to:o,def:n}}compute(t,n,s){this.highlightExtra=null;let o;if(t==="normal"){let[l,d,m]=(n||"").split(",").map(A=>A.trim()),h=this.getPoint(l),i=this.getPoint(d),f=this.getPoint(m);if(!h||!i||!f)return this.render(),{latex:"\\text{选取无效}",text:""};let u=i.clone().sub(h),E=f.clone().sub(h),x=new a.Vector3().crossVectors(u,E),M=x.length();if(M<1e-9)return this.render(),{latex:"\\text{三点共线}",text:""};let b=x.clone().normalize(),S=h.clone().add(i).add(f).multiplyScalar(1/3);return this.highlightExtra={plane:{A:h,B:i,C:f},normal:{from:S,dir:b.clone().multiplyScalar(2)}},this.render(),{latex:`\\vec{n} = (${p(x.x)},\\ ${p(x.y)},\\ ${p(x.z)}),\\ |\\vec{n}|=${p(M)},\\ \\hat{n}=(${p(b.x)},\\ ${p(b.y)},\\ ${p(b.z)})`,text:`n=(${p(x.x)}, ${p(x.y)}, ${p(x.z)})`}}if(t==="length"){let l=this.getVectorByName(n);return this.render(),l?{latex:`|\\vec{${n}}| = \\sqrt{${p(l.vec.x)}^2+${p(l.vec.y)}^2+${p(l.vec.z)}^2} = ${p(l.vec.length())}`,text:`|${n}|=${p(l.vec.length())}`}:{latex:"\\text{向量不存在}",text:""}}let r=this.getVectorByName(n),c=this.getVectorByName(s);if(!r||!c)return this.render(),{latex:"\\text{向量不存在}",text:""};if(t==="dot"){let l=r.vec.dot(c.vec);return this.render(),{latex:`\\vec{${n}}\\cdot\\vec{${s}} = ${p(r.vec.x)}\\cdot${p(c.vec.x)} + ${p(r.vec.y)}\\cdot${p(c.vec.y)} + ${p(r.vec.z)}\\cdot${p(c.vec.z)} = ${p(l)}`,text:`${n}·${s}=${p(l)}`}}if(t==="cross"){let l=new a.Vector3().crossVectors(r.vec,c.vec);return this.highlightExtra={crossArrow:{from:new a.Vector3(0,0,0),dir:l.clone()}},this.render(),{latex:`\\vec{${n}}\\times\\vec{${s}} = (${p(l.x)},\\ ${p(l.y)},\\ ${p(l.z)}),\\ \\text{模}=${p(l.length())}`,text:`${n}×${s}=(${p(l.x)},${p(l.y)},${p(l.z)})`}}if(t==="angle"){let l=r.vec.dot(c.vec),d=r.vec.length(),m=c.vec.length();if(this.render(),d<1e-9||m<1e-9)return{latex:"\\text{零向量无法定义夹角}",text:""};let h=l/(d*m),i=Math.acos(Math.min(1,Math.max(-1,h)));return{latex:`\\cos\\langle\\vec{${n}},\\vec{${s}}\\rangle = \\dfrac{${p(l)}}{${p(d)}\\cdot ${p(m)}} = ${p(h)},\\ \\theta=${p(i*180/Math.PI)}°`,text:`θ=${p(i*180/Math.PI)}°`}}return this.render(),{latex:"",text:""}}render(){this.scene.clear();let t=5;this.scene.addLabel("x",new a.Vector3(t,0,0),{className:"axis-x"}),this.scene.addLabel("y",new a.Vector3(0,t,0),{className:"axis-y"}),this.scene.addLabel("z",new a.Vector3(0,0,t),{className:"axis-z"}),this.scene.addLabel("O",new a.Vector3(0,0,0),{offset:new a.Vector3(-.2,-.2,0)}),this.scene.add(g.vertex(new a.Vector3(0,0,0),.08));for(let n of this.points){let s=new a.Vector3(n.x,n.y,n.z);this.scene.add(g.vertex(s,.085,y.vertex)),this.scene.addLabel(n.name,s,{offset:new a.Vector3(0,.18,0)}),this.addProjectionLines(s)}if(this.vectors.forEach((n,s)=>{let o=this.getPoint(n.from),r=this.getPoint(n.to);if(!o||!r)return;let c=r.clone().sub(o);if(c.length()<1e-6)return;let l=g.arrow(o,c,he[s%he.length]);l&&this.scene.add(l);let d=o.clone().add(r).multiplyScalar(.5);this.scene.addLabel(n.name,d,{offset:new a.Vector3(.15,.15,0),className:"highlight"})}),this.highlightExtra){if(this.highlightExtra.plane){let{A:n,B:s,C:o}=this.highlightExtra.plane;this.scene.add(g.triangleFace(n,s,o,y.highlight,.28))}if(this.highlightExtra.normal){let{from:n,dir:s}=this.highlightExtra.normal,o=g.arrow(n,s,12092730);o&&this.scene.add(o),this.scene.addLabel("n",n.clone().add(s.clone().multiplyScalar(.6)),{className:"highlight"})}if(this.highlightExtra.crossArrow){let{from:n,dir:s}=this.highlightExtra.crossArrow,o=g.arrow(n,s,8077216);o&&this.scene.add(o)}}}addProjectionLines(t){let s=(o,r)=>g.segment(o,r,12092730,1.2,!0);(Math.abs(t.x)>1e-6||Math.abs(t.z)>1e-6||Math.abs(t.y)>1e-6)&&(this.scene.add(s(t,new a.Vector3(t.x,0,t.z))),this.scene.add(s(new a.Vector3(t.x,0,t.z),new a.Vector3(t.x,0,0))),this.scene.add(s(new a.Vector3(t.x,0,t.z),new a.Vector3(0,0,t.z))))}resetHighlight(){this.highlightExtra=null,this.render()}};function p(e){return Math.abs(e)<1e-6?"0":Math.abs(e-Math.round(e))<1e-6?Math.round(e).toString():e.toFixed(3)}var me="__lijigongfang_ai_config__",ue=`你是一位严谨耐心、擅长讲解高中立体几何的中学数学老师。请按以下方式作答：
+
+1. 先简要概括题意和关键已知条件。
+2. 给出推荐的解题方法（建议优先采用空间向量法）。
+3. 分步骤完成解答，关键代数步骤用 LaTeX 公式 $...$ 或 $...$ 包裹。
+4. 在结尾给出最终结果，并用一两句话指出本题的常见易错点。
+
+如果你认为可以用本工具内的"空间向量"或"位置关系"模块直接演示，请明确告知用户该如何操作。`,J=class{constructor(){this.config=this.loadConfig(),this.messages=[]}loadConfig(){try{let t=localStorage.getItem(me);if(t)return JSON.parse(t)}catch{}return{baseUrl:"https://api.openai.com/v1",apiKey:"",model:"gpt-4o-mini",systemPrompt:ue}}saveConfig(t){this.config={...this.config,...t},localStorage.setItem(me,JSON.stringify(this.config))}isConfigured(){return!!(this.config.baseUrl&&this.config.apiKey&&this.config.model)}async test(){if(!this.isConfigured())throw new Error("请先填写完整配置");let t=await fetch(`${this.normalizeUrl()}/chat/completions`,{method:"POST",headers:{Authorization:`Bearer ${this.config.apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:this.config.model,messages:[{role:"user",content:"你好，请回复 OK"}],max_tokens:16,stream:!1})});if(!t.ok){let s=await t.text();throw new Error(`HTTP ${t.status}: ${s.slice(0,160)}`)}return(await t.json()).choices?.[0]?.message?.content||"(空)"}normalizeUrl(){let t=this.config.baseUrl.trim();return t.endsWith("/")&&(t=t.slice(0,-1)),t.endsWith("/chat/completions")&&(t=t.replace(/\/chat\/completions$/,"")),t}async chatStream(t,n,s,o){if(!this.isConfigured()){o?.(new Error('请先在右上角"AI 设置"中配置 base URL / key / model'));return}let r=[{role:"system",content:this.config.systemPrompt||ue},...this.messages,{role:"user",content:t}],c="";try{let l=await fetch(`${this.normalizeUrl()}/chat/completions`,{method:"POST",headers:{Authorization:`Bearer ${this.config.apiKey}`,"Content-Type":"application/json"},body:JSON.stringify({model:this.config.model,messages:r,stream:!0,temperature:.5})});if(!l.ok){let d=await l.text();throw new Error(`HTTP ${l.status}: ${d.slice(0,200)}`)}if(l.body){let d=l.body.getReader(),m=new TextDecoder("utf-8"),h="";for(;;){let{value:i,done:f}=await d.read();if(f)break;h+=m.decode(i,{stream:!0});let u;for(;(u=h.indexOf(`
+`))>=0;){let E=h.slice(0,u).trim();if(h=h.slice(u+1),!E||!E.startsWith("data:"))continue;let x=E.slice(5).trim();if(x!=="[DONE]")try{let b=JSON.parse(x).choices?.[0]?.delta?.content;b&&(c+=b,n?.(b))}catch{}}}}else{let m=(await l.json()).choices?.[0]?.message?.content||"";n?.(m),c=m}this.messages.push({role:"user",content:t}),this.messages.push({role:"assistant",content:c}),this.messages.length>16&&(this.messages=this.messages.slice(-16)),s?.(c)}catch(l){o?.(l)}}resetThread(){this.messages=[]}};function te(e){let t=Je(e);return t=t.replace(/```([\s\S]*?)```/g,(n,s)=>`<pre><code>${s.trim()}</code></pre>`),t=t.replace(/`([^`\n]+)`/g,"<code>$1</code>"),t=t.replace(/^### (.+)$/gm,"<p><strong>$1</strong></p>"),t=t.replace(/^## (.+)$/gm,"<p><strong>$1</strong></p>"),t=t.replace(/^# (.+)$/gm,"<p><strong>$1</strong></p>"),t=t.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>"),t=t.replace(/(^|[^\w*])\*([^*\n]+)\*(?=[^\w*]|$)/g,"$1<em>$2</em>"),t=t.replace(/(^|\n)(?:[-*]|\d+\.) (.+)/g,"$1• $2"),t=t.split(/\n{2,}/).map(n=>`<p>${n.replace(/\n/g,"<br/>")}</p>`).join(""),t}function Je(e){return e.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}function F(e){if(window.renderMathInElement)try{window.renderMathInElement(e,{delimiters:[{left:"$",right:"$",display:!0},{left:"$",right:"$",display:!1},{left:"\\(",right:"\\)",display:!1},{left:"\\[",right:"\\]",display:!0}],throwOnError:!1})}catch{}}var pe=[{title:"异面直线所成角",text:"在正方体 ABCD-A'B'C'D' 中，棱长为 2，求异面直线 AC 与 BD' 所成角的余弦值。"},{title:"线面角",text:"正四棱锥 P-ABCD 的底面边长为 2，侧棱长为 √6，求侧棱 PA 与底面 ABCD 所成角。"},{title:"二面角",text:"在正方体 ABCD-A'B'C'D' 中，求二面角 A'-BD-C 的大小。"},{title:"点到平面距离",text:"在正方体 ABCD-A'B'C'D' 中，棱长为 2，求点 A' 到平面 BDC' 的距离。"},{title:"空间向量证明",text:"在正方体 ABCD-A'B'C'D' 中，证明：直线 AC' ⊥ 平面 A'BD。"}];var Ze=document.getElementById("canvas-container"),Ie=document.getElementById("label-layer"),L=new U(Ze,Ie),T=new J,V=new X(L),$=new Y(L),ne="solid",N="cube",k={},fe=document.querySelectorAll(".nav-item"),Qe=document.querySelectorAll(".panel-section");fe.forEach(e=>{e.addEventListener("click",()=>{let t=e.dataset.module;t!==ne&&(ne=t,fe.forEach(n=>n.classList.toggle("active",n===e)),Qe.forEach(n=>n.classList.toggle("hidden",n.dataset.panel!==t)),et(t))})});function et(e){L.clearPickHandlers(),e==="solid"?(j(),I("几何体",ee(N,k))):e==="relation"?(V.render(),I("位置关系","请选取顶点"),V.compute()):e==="vector"?($.render(),I("空间向量","坐标系 O-xyz"),P()):e==="ai"&&I("AI 助手","智能解题")}var ge=document.querySelectorAll("#solid-types .chip"),ye=document.getElementById("solid-params");ge.forEach(e=>{e.addEventListener("click",()=>{ge.forEach(t=>t.classList.toggle("active",t===e)),N=e.dataset.solid,Ce(),Pe(),j()})});function Ce(){let e=O[N];k={},e.params.forEach(t=>{k[t.key]=t.default})}function Pe(){let e=O[N];ye.innerHTML="",e.params.forEach(t=>{let n=document.createElement("div");n.className="param-row",n.innerHTML=`
+      <div class="param-head">
+        <strong>${t.label}</strong>
+        <span class="param-val" data-key="${t.key}">${(+k[t.key]).toFixed(1)}</span>
+      </div>
+      <input type="range" min="${t.min}" max="${t.max}" step="${t.step}" value="${k[t.key]}" data-key="${t.key}" />
+    `,ye.appendChild(n),n.querySelector("input").addEventListener("input",s=>{let o=+s.target.value;k[t.key]=o,n.querySelector(".param-val").textContent=o.toFixed(1),j()})})}var Se=document.getElementById("opt-edges"),Ae=document.getElementById("opt-vertices"),Re=document.getElementById("opt-labels"),Fe=document.getElementById("opt-transparent"),Ee=document.getElementById("opt-spin");[Se,Ae,Re,Fe].forEach(e=>e.addEventListener("change",j));Ee.addEventListener("change",()=>L.setSpin(Ee.checked));function j(){if(ne!=="solid")return;L.clear();let e=O[N],t=e.build(k);de(L,t,{showVertex:Ae.checked,showLabel:Re.checked,showEdge:Se.checked,showFace:!0,transparent:Fe.checked});let n=e.info(k);document.getElementById("metric-volume").textContent=xe(n.volume),document.getElementById("metric-area").textContent=xe(n.area);let s=document.getElementById("metric-formula");s.innerHTML=`\\(${n.formula}\\)`,F(s),I("几何体",ee(N,k))}function xe(e){return Math.abs(e-Math.round(e))<1e-6?Math.round(e).toString():e.toFixed(3)}var be=document.querySelectorAll("[data-relation]"),ve=document.querySelectorAll("[data-carrier]"),we=document.getElementById("relation-picker"),$e=document.getElementById("rel-type"),Me=document.getElementById("rel-angle"),Ve=document.getElementById("rel-distance");be.forEach(e=>{e.addEventListener("click",()=>{be.forEach(t=>t.classList.toggle("active",t===e)),V.setRelationType(e.dataset.relation),_()})});ve.forEach(e=>{e.addEventListener("click",()=>{ve.forEach(t=>t.classList.toggle("active",t===e)),V.setCarrier(e.dataset.carrier),_()})});document.getElementById("btn-relation-clear").addEventListener("click",()=>{V.clear(),_()});V.on("result",({ready:e,type:t,angle:n,distance:s})=>{e?($e.textContent=t||"—",Me.textContent=n||"—",Ve.textContent=s||"—"):($e.textContent="请继续选取",Me.textContent="—",Ve.textContent="—"),_()});V.on("updateHint",()=>{I("位置关系",V.getCurrentHint())});function _(){let e=V.carrierData;e&&(we.innerHTML="",e.vertexNames.forEach((t,n)=>{let s=document.createElement("button");s.className="pick-btn"+(V.selected.includes(n)?" selected":""),s.textContent=t,s.title=`坐标 (${e.vertices[n].x.toFixed(2)}, ${e.vertices[n].y.toFixed(2)}, ${e.vertices[n].z.toFixed(2)})`,s.addEventListener("click",()=>{V.pickVertex(n),_()}),we.appendChild(s)}),I("位置关系",V.getCurrentHint()))}var Le=document.getElementById("vector-points"),Te=document.getElementById("vector-list"),se=document.getElementById("op-type"),C=document.getElementById("op-arg1"),D=document.getElementById("op-arg2"),ke=document.getElementById("op-result");document.getElementById("btn-add-point").addEventListener("click",()=>{$.addPoint(),P()});document.getElementById("btn-add-vector").addEventListener("click",()=>{$.addVector(),P()});document.getElementById("btn-op-compute").addEventListener("click",()=>{let e=se.value,t=C.value,n=D.value,s=$.compute(e,t,n);ke.innerHTML=`\\(${s.latex||""}\\)`,F(ke),I("空间向量",s.text||"已计算")});se.addEventListener("change",De);function P(){Le.innerHTML="",$.points.forEach(t=>{let n=document.createElement("div");n.className="vec-row",n.innerHTML=`
+      <div class="vec-name">${t.name}</div>
+      <input type="number" class="vec-input" data-axis="x" value="${t.x}" step="0.5" />
+      <input type="number" class="vec-input" data-axis="y" value="${t.y}" step="0.5" />
+      <input type="number" class="vec-input" data-axis="z" value="${t.z}" step="0.5" />
+      <button class="vec-del" title="删除">×</button>
+    `,Le.appendChild(n),n.querySelectorAll(".vec-input").forEach(s=>{s.addEventListener("input",o=>{$.updatePoint(t.name,o.target.dataset.axis,o.target.value)})}),n.querySelector(".vec-del").addEventListener("click",()=>{$.removePoint(t.name),P()})}),Te.innerHTML="";let e=$.getAllPointNames();$.vectors.forEach(t=>{let n=document.createElement("div");n.className="vec-row",n.innerHTML=`
+      <div class="vec-name">${t.name}</div>
+      <select class="vec-input" data-field="from">
+        ${e.map(s=>`<option value="${s}" ${s===t.from?"selected":""}>${s}</option>`).join("")}
+      </select>
+      <span style="text-align:center;color:var(--text-muted);">→</span>
+      <select class="vec-input" data-field="to">
+        ${e.map(s=>`<option value="${s}" ${s===t.to?"selected":""}>${s}</option>`).join("")}
+      </select>
+      <button class="vec-del" title="删除">×</button>
+    `,Te.appendChild(n),n.querySelectorAll("select").forEach(s=>{s.addEventListener("change",o=>{$.updateVector(t.name,o.target.dataset.field,o.target.value),P()})}),n.querySelector(".vec-del").addEventListener("click",()=>{$.removeVector(t.name),P()})}),De()}function De(){let e=se.value,t=$.vectors.map(s=>s.name),n=$.points.map(s=>s.name);if(e==="normal"){let s=n;C.style.display="",D.style.display="none",C.innerHTML=tt(s).map(o=>`<option value="${o}">${o}</option>`).join("")}else e==="length"?(C.style.display="",D.style.display="none",C.innerHTML=t.map(s=>`<option value="${s}">${s}</option>`).join("")):(C.style.display="",D.style.display="",C.innerHTML=t.map(s=>`<option value="${s}">${s}</option>`).join(""),D.innerHTML=t.map(s=>`<option value="${s}">${s}</option>`).join(""),t.length>=2&&(D.value=t[1]))}function tt(e){let t=[];for(let n=0;n<e.length;n++)for(let s=n+1;s<e.length;s++)for(let o=s+1;o<e.length;o++)t.push(`${e[n]},${e[s]},${e[o]}`);return t.length||t.push(e.join(",")),t}var G=document.getElementById("ai-input"),B=document.getElementById("ai-thread"),nt=document.getElementById("ai-examples");pe.forEach(e=>{let t=document.createElement("div");t.className="example-item",t.innerHTML=`<strong>${e.title}</strong> · ${e.text.slice(0,50)}…`,t.addEventListener("click",()=>{G.value=e.text,G.focus()}),nt.appendChild(t)});document.getElementById("btn-ai-clear").addEventListener("click",()=>{G.value="",T.resetThread(),B.innerHTML='<div class="empty-hint">已清空对话。</div>'});document.getElementById("btn-ai-send").addEventListener("click",st);async function st(){let e=G.value.trim();if(!e)return;if(!T.isConfigured()){H('请先在右上角"AI 设置"中配置 base URL / key / model',"error"),ce("modal-settings");return}B.querySelector(".empty-hint")&&(B.innerHTML=""),He("user",e),G.value="";let t=He("assistant",'<div class="thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>'),n="",s=!0;await T.chatStream(e,o=>{s&&(t.innerHTML="",s=!1),n+=o,t.innerHTML=te(n),F(t),B.scrollTop=B.scrollHeight},o=>{t.innerHTML=te(o||"(无响应)"),F(t)},o=>{t.innerHTML=`<span style="color:var(--danger);">⚠ 调用失败：${o.message}</span>`,H("调用 AI 失败："+o.message,"error")})}function He(e,t){let n=document.createElement("div");n.className=`msg ${e}`,n.innerHTML=`<div class="msg-role">${e==="user"?"我":"AI 老师"}</div><div class="msg-body">${t}</div>`,B.appendChild(n),B.scrollTop=B.scrollHeight;let s=n.querySelector(".msg-body");return e==="assistant"&&F(s),s}var vt=document.getElementById("modal-settings"),ae=document.getElementById("cfg-base"),oe=document.getElementById("cfg-key"),re=document.getElementById("cfg-model"),ie=document.getElementById("cfg-system");function at(){ae.value=T.config.baseUrl||"",oe.value=T.config.apiKey||"",re.value=T.config.model||"",ie.value=T.config.systemPrompt||""}document.getElementById("btn-settings").addEventListener("click",()=>{at(),ce("modal-settings")});document.getElementById("modal-close").addEventListener("click",()=>Z("modal-settings"));document.getElementById("cfg-save").addEventListener("click",()=>{T.saveConfig({baseUrl:ae.value.trim(),apiKey:oe.value.trim(),model:re.value.trim(),systemPrompt:ie.value.trim()}),H("AI 配置已保存","success"),Z("modal-settings")});document.getElementById("cfg-test").addEventListener("click",async()=>{T.saveConfig({baseUrl:ae.value.trim(),apiKey:oe.value.trim(),model:re.value.trim(),systemPrompt:ie.value.trim()}),H("正在测试...");try{let e=await T.test();H("连通成功："+e.slice(0,40),"success")}catch(e){H("连通失败："+e.message,"error")}});document.getElementById("btn-help").addEventListener("click",()=>ce("modal-help"));document.getElementById("help-close").addEventListener("click",()=>Z("modal-help"));document.querySelectorAll(".modal-mask").forEach(e=>{e.addEventListener("click",t=>{let n=e.closest(".modal");n&&Z(n.id)})});function ce(e){document.getElementById(e).classList.add("open")}function Z(e){document.getElementById(e).classList.remove("open")}document.getElementById("btn-reset").addEventListener("click",()=>L.resetView());document.getElementById("btn-axis").addEventListener("click",e=>{L.setAxisVisible(!L.axisVisible),e.currentTarget.classList.toggle("active",L.axisVisible)});document.getElementById("btn-label").addEventListener("click",e=>{let t=Ie,n=t.style.display==="none";t.style.display=n?"":"none",e.currentTarget.classList.toggle("active",!n)});document.getElementById("btn-screenshot").addEventListener("click",()=>{let e=L.screenshot(),t=document.createElement("a");t.href=e,t.download=`lijigongfang_${Date.now()}.png`,t.click(),H("已截图保存","success")});window.addEventListener("keydown",e=>{if(e.key==="r"||e.key==="R"){if(document.activeElement.tagName==="INPUT"||document.activeElement.tagName==="TEXTAREA")return;L.resetView()}e.key==="Escape"&&document.querySelectorAll(".modal.open").forEach(t=>t.classList.remove("open"))});function I(e,t){document.getElementById("info-tag").textContent=e,document.getElementById("info-detail").textContent=t}var Be=null;function H(e,t=""){let n=document.getElementById("toast");n.textContent=e,n.className="toast show "+t,clearTimeout(Be),Be=setTimeout(()=>n.className="toast "+t,2500)}window.__toast=H;function ot(){Ce(),Pe(),j(),P(),document.getElementById("btn-axis").classList.add("active"),document.getElementById("btn-label").classList.add("active"),setTimeout(()=>{T.isConfigured()||H("提示：使用 AI 解题前请先配置 OpenAI 兼容 API（右上角设置）","")},800)}ot();
+
+</script>
+</body>
+</html>

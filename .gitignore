@@ -1,0 +1,15 @@
+# dependencies
+node_modules
+package-lock.json
+
+# build output (we publish docs/ to GitHub Pages)
+dist
+
+# editor / OS
+.DS_Store
+*.log
+.vscode
+.idea
+
+# claude code workspace
+.claude
